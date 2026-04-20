@@ -1,0 +1,1628 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>龙虾是不是你的"菜"？——律师视角下的 AI 思考与实践</title>
+    <style>
+        /* ===== 全局变量 ===== */
+        :root {
+            --purple-dark: #1a0a2e;
+            --purple-deep: #2d1b4e;
+            --purple-primary: #6c5ce7;
+            --purple-light: #a29bfe;
+            --purple-lavender: #dcd6f7;
+            --purple-glow: rgba(108, 92, 231, 0.4);
+
+            --bg-gradient-start: #0f0518;
+            --bg-gradient-end: #1a0a2e;
+
+            --text-primary: #ffffff;
+            --text-secondary: rgba(255, 255, 255, 0.8);
+            --text-muted: rgba(255, 255, 255, 0.5);
+
+            --accent-red: #ff6b6b;
+            --accent-green: #51cf66;
+            --accent-blue: #74c0fc;
+            --accent-yellow: #ffd43b;
+
+            --card-bg: rgba(255, 255, 255, 0.03);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --card-glow: rgba(108, 92, 231, 0.15);
+
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.2);
+            --shadow-md: 0 8px 32px rgba(108, 92, 231, 0.15);
+            --shadow-lg: 0 16px 64px rgba(0, 0, 0, 0.3);
+
+            --radius-sm: 8px;
+            --radius-md: 16px;
+            --radius-lg: 24px;
+
+            --anim-speed: 0.7s;
+            --anim-curve: cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display",
+                         "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+            background: linear-gradient(180deg, var(--bg-gradient-start) 0%, var(--bg-gradient-end) 100%);
+            color: var(--text-primary);
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+            line-height: 1.6;
+        }
+
+        /* ===== 背景动画效果 ===== */
+        .background-layer {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .gradient-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(120px);
+            opacity: 0.3;
+            animation: float 20s ease-in-out infinite;
+        }
+
+        .orb-1 {
+            width: 600px; height: 600px;
+            background: radial-gradient(circle, var(--purple-primary), transparent);
+            top: -200px; right: -200px;
+            animation-delay: 0s;
+        }
+
+        .orb-2 {
+            width: 500px; height: 500px;
+            background: radial-gradient(circle, var(--purple-lavender), transparent);
+            bottom: -150px; left: -150px;
+            animation-delay: -10s;
+        }
+
+        .grid-overlay {
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(108, 92, 231, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(108, 92, 231, 0.03) 1px, transparent 1px);
+            background-size: 60px 60px;
+            mask-image: radial-gradient(ellipse at center, black 0%, transparent 70%);
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            25% { transform: translate(30px, -50px) scale(1.05); }
+            50% { transform: translate(-20px, 30px) scale(0.95); }
+            75% { transform: translate(-40px, -20px) scale(1.02); }
+        }
+
+        /* ===== 主容器 ===== */
+        .presentation {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            z-index: 10;
+            overflow: hidden;
+        }
+
+        /* ===== 幻灯片页面 ===== */
+        .slide {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 6vh 8vw;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity var(--anim-speed) var(--anim-curve),
+                        transform var(--anim-speed) var(--anim-curve);
+            transform: translateX(100px) scale(0.98);
+        }
+
+        .slide.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateX(0) scale(1);
+            z-index: 20;
+        }
+
+        .slide.previous {
+            transform: translateX(-100px) scale(0.98);
+            opacity: 0;
+        }
+
+        /* ===== 内容容器 ===== */
+        .content {
+            max-width: 1100px;
+            width: 100%;
+        }
+
+        /* ===== 标题样式 ===== */
+        .chapter-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: linear-gradient(135deg, var(--purple-primary), var(--purple-light));
+            border-radius: 100px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: white;
+            margin-bottom: 24px;
+            letter-spacing: 0.5px;
+        }
+
+        .slide-title {
+            font-size: clamp(2.5rem, 6vw, 4rem);
+            font-weight: 700;
+            line-height: 1.1;
+            margin-bottom: 24px;
+            background: linear-gradient(135deg, #fff, var(--purple-lavender));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.02em;
+        }
+
+        .slide-subtitle {
+            font-size: clamp(1.2rem, 2.5vw, 1.6rem);
+            color: var(--text-secondary);
+            font-weight: 400;
+            line-height: 1.6;
+            max-width: 800px;
+        }
+
+        /* ===== 卡片样式 ===== */
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius-lg);
+            padding: 32px;
+            backdrop-filter: blur(20px);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            border-color: var(--purple-primary);
+            box-shadow: var(--shadow-md), 0 0 60px var(--card-glow);
+            transform: translateY(-4px);
+        }
+
+        .card.highlight {
+            border-color: var(--purple-primary);
+            background: linear-gradient(135deg,
+                rgba(108, 92, 231, 0.08),
+                rgba(108, 92, 231, 0.02));
+        }
+
+        .card.danger {
+            border-color: var(--accent-red);
+            background: linear-gradient(135deg,
+                rgba(255, 107, 107, 0.08),
+                rgba(255, 107, 107, 0.02));
+        }
+
+        .card.success {
+            border-color: var(--accent-green);
+            background: linear-gradient(135deg,
+                rgba(81, 207, 102, 0.08),
+                rgba(81, 207, 102, 0.02));
+        }
+
+        .card.info {
+            border-color: var(--accent-blue);
+            background: linear-gradient(135deg,
+                rgba(116, 192, 252, 0.08),
+                rgba(116, 192, 252, 0.02));
+        }
+
+        .card-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .card-text {
+            color: var(--text-secondary);
+            font-size: 1rem;
+            line-height: 1.7;
+        }
+
+        /* ===== 数字编号卡片 ===== */
+        .number-card {
+            text-align: center;
+            padding: 40px 32px;
+        }
+
+        .number-display {
+            font-size: 4rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--purple-primary), var(--purple-lavender));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 16px;
+            line-height: 1;
+        }
+
+        .number-label {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        /* ===== 两栏布局 ===== */
+        .two-column {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 24px;
+        }
+
+        .two-col-full {
+            margin-top: 24px;
+        }
+
+        /* ===== 三栏布局 ===== */
+        .three-column {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+
+        /* ===== 四栏布局 ===== */
+        .four-column {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+        }
+
+        /* ===== 对比卡片 ===== */
+        .compare-container {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            gap: 24px;
+            align-items: center;
+            margin-top: 24px;
+        }
+
+        .arrow-icon {
+            font-size: 2rem;
+            color: var(--text-muted);
+        }
+
+        .old-feature, .new-feature {
+            list-style: none;
+        }
+
+        .old-feature li, .new-feature li {
+            padding: 12px 0;
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            border-bottom: 1px solid var(--card-border);
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .old-feature li::before {
+            content: "○";
+            color: var(--text-muted);
+        }
+
+        .new-feature li::before {
+            content: "●";
+            color: var(--purple-primary);
+        }
+
+        /* ===== 网格卡片组 ===== */
+        .grid-group {
+            display: grid;
+            gap: 16px;
+        }
+
+        .grid-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 16px;
+        }
+
+        .mini-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius-md);
+            padding: 24px;
+            transition: all 0.3s ease;
+        }
+
+        .mini-card:hover {
+            border-color: var(--purple-primary);
+            transform: translateY(-2px);
+        }
+
+        .mini-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .mini-desc {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        /* ===== 列表样式 ===== */
+        .feature-list {
+            list-style: none;
+            margin-top: 16px;
+        }
+
+        .feature-list li {
+            padding: 12px 0;
+            padding-left: 28px;
+            position: relative;
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        .feature-list li::before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: var(--purple-primary);
+            font-weight: bold;
+        }
+
+        .warning-list li::before {
+            content: "⚠";
+            color: var(--accent-red);
+        }
+
+        /* ===== 标签块 ===== */
+        .tag {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .tag-purple {
+            background: rgba(108, 92, 231, 0.2);
+            color: var(--purple-light);
+            border: 1px solid rgba(108, 92, 231, 0.3);
+        }
+
+        .tag-red {
+            background: rgba(255, 107, 107, 0.2);
+            color: var(--accent-red);
+            border: 1px solid rgba(255, 107, 107, 0.3);
+        }
+
+        .tag-green {
+            background: rgba(81, 207, 102, 0.2);
+            color: var(--accent-green);
+            border: 1px solid rgba(81, 207, 102, 0.3);
+        }
+
+        .tag-blue {
+            background: rgba(116, 192, 252, 0.2);
+            color: var(--accent-blue);
+            border: 1px solid rgba(116, 192, 252, 0.3);
+        }
+
+        /* ===== 关键词高亮 ===== */
+        .highlight {
+            color: var(--purple-primary);
+            font-weight: 600;
+        }
+
+        .danger {
+            color: var(--accent-red);
+            font-weight: 600;
+       }
+
+        .success {
+            color: var(--accent-green);
+            font-weight: 600;
+        }
+
+        /* ===== 引用框 ===== */
+        .quote-box {
+            background: linear-gradient(135deg,
+                rgba(108, 92, 231, 0.1),
+                rgba(108, 92, 231, 0.03));
+            border-left: 4px solid var(--purple-primary);
+            border-radius: var(--radius-md);
+            padding: 24px 32px;
+            margin-top: 24px;
+        }
+
+        .quote-text {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            line-height: 1.8;
+            font-style: italic;
+        }
+
+        /* ===== 总结框 ===== */
+        .summary-box {
+            background: linear-gradient(135deg,
+                var(--purple-primary),
+                var(--purple-deep));
+            border-radius: var(--radius-lg);
+            padding: 40px;
+            text-align: center;
+            margin-top: 24px;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .summary-title {
+            font-size: 1.5rem;
+            color: white;
+            margin-bottom: 16px;
+        }
+
+        .summary-text {
+            font-size: 1.1rem;
+            color: rgba(255, 255, 255, 0.9);
+            line-height: 1.7;
+        }
+
+        /* ===== 控制栏 ===== */
+        .controls {
+            position: fixed;
+            bottom: 16px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            padding: 10px 24px;
+            background: rgba(26, 10, 46, 0.85);
+            backdrop-filter: blur(30px);
+            border: 1px solid var(--card-border);
+            border-radius: 100px;
+            z-index: 100;
+            box-shadow: var(--shadow-lg);
+            opacity: 0;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        .controls:hover {
+            opacity: 1;
+        }
+
+        .control-btn {
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            padding: 8px;
+            color: var(--text-secondary);
+            transition: all 0.2s ease;
+            border-radius: 50%;
+        }
+
+        .control-btn:hover {
+            color: var(--text-primary);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .control-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .progress-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .progress-bar {
+            width: 180px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--purple-primary), var(--purple-light));
+            border-radius: 2px;
+            transition: width 0.3s ease;
+        }
+
+        .page-numbers {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+            min-width: 70px;
+            text-align: center;
+        }
+
+        .page-numbers .current {
+            color: var(--purple-light);
+            font-weight: 600;
+        }
+
+        /* ===== 右侧独立页码 ===== */
+        .page-indicator-side {
+            position: fixed;
+            bottom: 16px;
+            right: 32px;
+            background: rgba(26, 10, 46, 0.85);
+            backdrop-filter: blur(30px);
+            border: 1px solid var(--card-border);
+            border-radius: 100px;
+            padding: 6px 16px;
+            z-index: 100;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .page-indicator-side:hover {
+            opacity: 1;
+        }
+
+        .page-indicator-side .current {
+            color: var(--purple-light);
+            font-weight: 600;
+        }
+
+        /* ===== 封面页特殊样式 ===== */
+        .cover-slide .content {
+            text-align: center;
+        }
+
+        .cover-badge {
+            display: inline-block;
+            padding: 10px 24px;
+            background: linear-gradient(135deg, var(--purple-primary), var(--purple-light));
+            border-radius: 100px;
+            font-size: 1rem;
+            font-weight: 600;
+            color: white;
+            margin-bottom: 40px;
+            letter-spacing: 1px;
+        }
+
+        .cover-title {
+            font-size: clamp(3.5rem, 10vw, 6rem);
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: 32px;
+            background: linear-gradient(135deg, #fff, var(--purple-lavender), var(--purple-primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.03em;
+        }
+
+        .cover-subtitle {
+            font-size: clamp(1.3rem, 2.5vw, 1.8rem);
+            color: var(--text-secondary);
+            font-weight: 400;
+            margin-bottom: 48px;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .cover-footer {
+            display: flex;
+            justify-content: center;
+            gap: 48px;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-top: 48px;
+        }
+
+        .cover-footer span {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* ===== 章节过渡页 ===== */
+        .section-slide .content {
+            text-align: center;
+        }
+
+        .section-number {
+            font-size: 8rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--purple-primary), var(--purple-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 16px;
+        }
+
+        .section-title {
+            font-size: clamp(2rem, 5vw, 3rem);
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 16px;
+        }
+
+        .section-subtitle {
+            font-size: 1.3rem;
+            color: var(--text-secondary);
+        }
+
+        /* ===== 底部提示 ===== */
+        .bottom-hint {
+            position: fixed;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+            z-index: 100;
+        }
+
+        .bottom-hint.visible {
+            opacity: 1;
+        }
+
+        .key-badge {
+            padding: 4px 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 6px;
+            font-size: 0.8rem;
+        }
+
+        /* ===== 响应式调整 ===== */
+        @media (max-width: 1024px) {
+            .two-column,
+            .three-column,
+            .four-column {
+                grid-template-columns: 1fr;
+            }
+
+            .slide {
+                padding: 8vh 6vw;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .slide {
+                padding: 10vh 8vw;
+            }
+
+            .controls {
+                width: 92%;
+                justify-content: space-between;
+                padding: 12px 20px;
+            }
+
+            .progress-bar {
+                display: none;
+            }
+
+            .section-number {
+                font-size: 5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 背景装饰层 -->
+    <div class="background-layer">
+        <div class="gradient-orb orb-1"></div>
+        <div class="gradient-orb orb-2"></div>
+        <div class="grid-overlay"></div>
+    </div>
+
+    <!-- 演示容器 -->
+    <div class="presentation" id="presentation">
+
+        <!-- ========== P1 封面页 ========== -->
+        <section class="slide active cover-slide" data-index="0">
+            <div class="content">
+                <div class="cover-badge">AISALON · 2026 年 4 月</div>
+                <h1 class="cover-title">龙虾是不是<br>你的"菜"？</h1>
+                <p class="cover-subtitle">以 OpenClaw 为例，浅谈律师视角下的 AI 思考与实践</p>
+                <div class="cover-footer">
+                    <span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg> 智能体时代</span>
+                    <span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg> 法律人思考</span>
+                    <span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg> 共存的未来</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== P2 引入页 ========== -->
+        <section class="slide" data-index="1">
+            <div class="content">
+                <span class="chapter-badge">📖 前言</span>
+                <h1 class="slide-title">一只"小龙虾"引发的风暴</h1>
+
+                <div class="two-column two-col-full">
+                    <div class="card highlight">
+                        <div class="card-title">🔥 现象级走红</div>
+                        <ul class="feature-list">
+                            <li>短短 3 个月，把 GitHub 榜首十几年的 Linux、React 踩在脚下</li>
+                            <li>线上教程铺天盖地，线下"代装产业链"被炒至数千元</li>
+                            <li>科技巨头闻风而动，焦虑感席卷全球</li>
+                        </ul>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">⚖️ 我们的位置</div>
+                        <ul class="feature-list">
+                            <li>有的朋友已迫不及待地让龙虾入驻电脑</li>
+                            <li>有的朋友出于职业谨慎仍在观望审慎</li>
+                            <li><span class="success-word">今天这场分享，或许能让你拨开迷雾</span></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="quote-box">
+                    <p class="quote-text">我们不聊晦涩的技术代码，只谈作为法律人，在这一切剧变面前，真实的担忧与切身的机遇</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== P3 章节页 1 ========== -->
+        <section class="slide section-slide" data-index="2">
+            <div class="content">
+                <div class="section-number">第一章</div>
+                <div class="section-title">剥开"龙虾"的外壳</div>
+                <p class="section-subtitle">当智能体开始进入律所</p>
+            </div>
+        </section>
+
+        <!-- ========== P4 OpenClaw 定义 ========== -->
+        <section class="slide" data-index="3">
+            <div class="content">
+                <span class="chapter-badge">1.1 概念定义</span>
+                <h1 class="slide-title">OpenClaw 到底是什么？</h1>
+
+                <div class="card highlight" style="padding: 40px; margin-top: 24px;">
+                    <p class="card-text" style="font-size: 1.2rem; line-height: 1.8;">
+                        OpenClaw 是一类<span class="highlight">"智能体"（Agent）</span>。如果说之前的 ChatGPT 像是一个坐在电脑前、你每问一句它答一句的"<span class="highlight">百科全书</span>"，那么 OpenClaw 就升级成了一个拥有操作权限的<span class="highlight">"数字助理"</span>。
+                    </p>
+                </div>
+
+                <div class="card success" style="margin-top: 24px;">
+                    <div class="card-title">在法律人语境里，它是：</div>
+                    <p class="card-text">具备了<span class="success">独立作业能力的"数字实习生"</span></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== P5 对比页 ========== -->
+        <section class="slide" data-index="4">
+            <div class="content">
+                <span class="chapter-badge">1.2 核心差异</span>
+                <h1 class="slide-title">为什么比以前的 AI 更"危险"？</h1>
+
+                <div class="compare-container">
+                    <div class="card old-feature">
+                        <div class="card-title" style="color: var(--text-muted);">传统 AI（ChatGPT）</div>
+                        <ul class="old-feature">
+                            <li>问答式交互：你问它答</li>
+                            <li>仅提供信息，不执行操作</li>
+                            <li>被动等待指令的工具</li>
+                            <li>你来决定怎么用</li>
+                        </ul>
+                    </div>
+
+                    <div class="arrow-icon">→</div>
+
+                    <div class="card new-feature">
+                        <div class="card-title" style="color: var(--purple-primary);">OpenClaw 智能体</div>
+                        <ul class="new-feature">
+                            <li>有了<span class="highlight">"手脚"</span>，能点击鼠标</li>
+                            <li>打开文档，流转任务</li>
+                            <li>赋予指令 → 代替你去操作</li>
+                            <li>从"工具链"向"自动化"转移</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="quote-box">
+                    <p class="quote-text"><span class="highlight">主动性</span>与<span class="highlight">交互权限</span>——这就是本质区别</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== P6 范式转移 ========== -->
+        <section class="slide" data-index="5">
+            <div class="content">
+                <span class="chapter-badge">1.3 生产力变革</span>
+                <h1 class="slide-title">一场生产力范式的转移</h1>
+
+                <div class="four-column">
+                    <div class="mini-card">
+                        <div class="mini-title">⏱️ 过去</div>
+                        <p class="mini-desc">人处理信息<br>受限于个人时间和精力</p>
+                    </div>
+                    <div class="mini-card">
+                        <div class="mini-title">↗️ 趋势</div>
+                        <p class="mini-desc">指挥一群具备执行力的智能体<br>处理基础性重复事务</p>
+                    </div>
+                    <div class="mini-card">
+                        <div class="mini-title">🎯 转变</div>
+                        <p class="mini-desc">重心从"生产"转向<br>"审核"与"决策"</p>
+                    </div>
+                    <div class="mini-card">
+                        <div class="mini-title">🚀 新能力</div>
+                        <p class="mini-desc">掌握指挥逻辑者<br>拥有高出几个量级的交付能力</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== P7 不要神话它 ========== -->
+        <section class="slide" data-index="6">
+            <div class="content">
+                <span class="chapter-badge">1.4 冷静的认知</span>
+                <h1 class="slide-title">它是"万能神器"吗？</h1>
+
+                <div class="two-column two-col-full">
+                    <div class="card danger">
+                        <div class="card-title">⚠️ 两大风险</div>
+                        <ul class="feature-list warning-list">
+                            <li><strong>适配风险：</strong>选择了错误的大模型＝给勤奋员工换糊涂大脑</li>
+                            <li><strong>操作不可逆：</strong>误删卷宗、误发敏感文档——没有"撤销键"可</li>
+                        </ul>
+                    </div>
+
+                    <div class="card highlight">
+                        <div class="card-title">💡 核心逻辑</div>
+                        <p class="card-text">
+                            OpenClaw 本身<span class="highlight">没有心智</span>，只是载体或框架。<br>
+                            决定它是否聪明的，是后台接入的 AI 大模型——那才是它的"大脑"
+                        </p>
+                    </div>
+                </div>
+
+                <div class="summary-box">
+                    <p class="summary-text">AI 是最勤奋的搬运工，却是最笨拙的法官。<br>我们需要警惕：我们承担最终执业责任</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== P8 职业暗面 ========== -->
+        <section class="slide" data-index="7">
+            <div class="content">
+                <span class="chapter-badge">1.5 风险警示</span>
+                <h1 class="slide-title">律师必须面对的"职业暗面"</h1>
+
+                <div class="two-column two-col-full">
+                    <div class="card danger">
+                        <div class="card-title">🔴 合规与保密红线</div>
+                        <ul class="feature-list warning-list">
+                            <li>智能体操作时极易产生敏感数据的"无意识外泄"</li>
+                            <li>联网操作时，案卷资料被存储在哪里？</li>
+                            <li>谁真正拥有数据的控制权？</li>
+                        </ul>
+                    </div>
+
+                    <div class="card danger">
+                        <div class="card-title">⚫ 黑箱风险</div>
+                        <ul class="feature-list warning-list">
+                            <li>如果完全依赖它准备材料，某环节出现逻辑错误...</li>
+                            <li>作为律师，我们是否有能力识别？</li>
+                            <li>你是主人，还是潜在的"替罪羔羊"？</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== P9 章节页 2 ========== -->
+        <section class="slide section-slide" data-index="8">
+            <div class="content">
+                <div class="section-number">第二章</div>
+                <div class="section-title">OpenClaw 能帮律师做什么</div>
+                <p class="section-subtitle">六大核心应用场景深度解析</p>
+            </div>
+        </section>
+
+        <!-- ========== P10 应用概览 ========== -->
+        <section class="slide" data-index="9">
+            <div class="content">
+                <h1 class="slide-title">六大赋能场景</h1>
+
+                <div class="four-column">
+                    <div class="mini-card info">
+                        <div class="mini-title">🔄 1. 工作流优化</div>
+                        <p class="mini-desc">管理更清晰，协作更顺畅</p>
+                    </div>
+                    <div class="mini-card info">
+                        <div class="mini-title">✋ 2. 告别重复劳动</div>
+                        <p class="mini-desc">解放双手，专注高价值</p>
+                    </div>
+                    <div class="mini-card info">
+                        <div class="mini-title">🧠 3. 超级外脑</div>
+                        <p class="mini-desc">材料搜集与整理专家</p>
+                    </div>
+                    <div class="mini-card info">
+                        <div class="mini-title">🔬 4. 法律研究</div>
+                        <p class="mini-desc">深度分析与决策支持</p>
+                    </div>
+                    <div class="mini-card info">
+                        <div class="mini-title">🤝 5. 客户服务</div>
+                        <p class="mini-desc">提升沟通效率与透明度</p>
+                    </div>
+                    <div class="mini-card info">
+                        <div class="mini-title">💎 6. 知识传承</div>
+                        <p class="mini-desc">经验沉淀，持续迭代</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== P11 应用详解 1-3 ========== -->
+        <section class="slide" data-index="10">
+            <div class="content">
+                <span class="chapter-badge">应用场景 1-3</span>
+                <h1 class="slide-title">工作流 · 解放双手 · 超级外脑</h1>
+
+                <div class="three-column">
+                    <div class="card">
+                        <div class="card-title">🔄 工作流的优化与重塑</div>
+                        <ul class="feature-list">
+                            <li>自动生成案件进度看板</li>
+                            <li>串联文档生成与审批流程</li>
+                            <li>自动汇总客户沟通记录</li>
+                            <li>智能分配团队任务</li>
+                        </ul>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">✋ 告别日常重复性工作</div>
+                        <ul class="feature-list">
+                            <li>法律文书模板化：起诉状、律师函瞬间生成</li>
+                            <li>时间与计费管理：自动分析生成时间账单</li>
+                            <li>日程邮件自动化：提取关键日期同步日历</li>
+                        </ul>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">🧠 成为"超级外脑"</div>
+                        <ul class="feature-list">
+                            <li>法律法规检索：7x24 小时监控，秒级跨库搜集</li>
+                            <li>案例智能检索：自动提取裁判要旨、争议焦点</li>
+                            <li>证据材料整理：自动生成《证据目录》和清单</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== P12 应用详解 4-6 ========== -->
+        <section class="slide" data-index="11">
+            <div class="content">
+                <span class="chapter-badge">应用场景 4-6</span>
+                <h1 class="slide-title">深度赋能 · 客户服务 · 知识传承</h1>
+
+                <div class="three-column">
+                    <div class="card highlight">
+                        <div class="card-title">🔬 深度赋能：法律研究与分析</div>
+                        <ul class="feature-list">
+                            <li>复杂法律问题研究（如数据出境合规路径）</li>
+                            <li>风险点识别与评估：隐性条款风险提示</li>
+                            <li>诉讼策略分析：模拟不同策略胜诉概率</li>
+                        </ul>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">🤝 提升客户体验</div>
+                        <ul class="feature-list">
+                            <li>法律咨询问答：自动回答常见程序性问题</li>
+                            <li>案件进展报告：自动生成易懂的报告</li>
+                            <li>法律风险提示：定期生成行业风险简报</li>
+                        </ul>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">💎 沉淀与传承</div>
+                        <ul class="feature-list">
+                            <li>个人/团队知识库：结构化整理文书与心得</li>
+                            <li>经验总结与最佳实践：形成标准流程</li>
+                            <li>培训材料生成：快速生成教程和操作手册</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== P13 本章小结 ========== -->
+        <section class="slide" data-index="12">
+            <div class="content">
+                <span class="chapter-badge">第二章小结</span>
+                <div class="summary-box">
+                    <p class="summary-title">核心价值定位</p>
+                    <p class="summary-text">将律师从低价值的重复劳动中解放出来，<br>赋能于<span class="highlight">高价值的法律判断</span>、<span class="highlight">策略规划</span>和<span class="highlight">客户关系</span>，<br>最终提升法律服务的质量、效率和深度。</p>
+                </div>
+                <p style="text-align: center; color: var(--text-muted); margin-top: 24px;">它不是要取代律师，而是要成为律师能力的"倍增器"</p>
+            </div>
+        </section>
+
+        <!-- ========== P14 章节页 3 ========== -->
+        <section class="slide section-slide" data-index="13">
+            <div class="content">
+                <div class="section-number">第三章</div>
+                <div class="section-title">OpenClaw 的使用成本</div>
+                <p class="section-subtitle">透彻理解"总拥有成本"：时间账 × 金钱账</p>
+            </div>
+        </section>
+
+        <!-- ========== P15 成本概览 ========== -->
+        <section class="slide" data-index="14">
+            <div class="content">
+                <h1 class="slide-title">算一算"总拥有成本"</h1>
+
+                <div class="two-column two-col-full">
+                    <div class="card info">
+                        <div class="card-title">⏱️ 时间成本</div>
+                        <p class="card-text">律师最稀缺的资源如何分配？</p>
+                        <ul class="feature-list" style="margin-top: 16px;">
+                            <li><span class="success">投资性成本：</span>学习与驯服、工作流重构、持续交互</li>
+                            <li><span class="danger">风险性损耗：</span>纠错验证、补救善后、信誉修复</li>
+                        </ul>
+                    </div>
+
+                    <div class="card info">
+                        <div class="card-title">💰 金钱成本</div>
+                        <p class="card-text">看得见的支出与看不见的风险</p>
+                        <ul class="feature-list" style="margin-top: 16px;">
+                            <li><span class="success">直接支出：</span>订阅费、培训集成、收费模型重塑</li>
+                            <li><span class="danger">潜在风险：</span>职业责任赔偿、客户流失、合规罚单</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== P16 时间成本详解 ========== -->
+        <section class="slide" data-index="15">
+            <div class="content">
+                <span class="chapter-badge">3.1 时间账</span>
+                <h1 class="slide-title">律师最稀缺的资源如何分配？</h1>
+
+                <div class="two-column two-col-full">
+                    <div class="card success">
+                        <div class="card-title">✅ 投资性时间成本（必要的学费）</div>
+                        <ul class="feature-list">
+                            <li><strong>学习与驯服：</strong>像指导"天才实习生"般花费数小时精准描述问题</li>
+                            <li><strong>工作流重构：</strong>重新设计流程，与团队磨合的过程</li>
+                            <li><strong>持续交互：</strong>多轮追问、修正和限定</li>
+                        </ul>
+                        <p class="card-text" style="margin-top: 16px; font-size: 0.9rem;">目标：让它替你承担高耗时的初步性、辅助性工作</p>
+                    </div>
+
+                    <div class="card danger">
+                        <div class="card-title">❌ 使用不当的"风险性"时间成本</div>
+                        <ul class="feature-list warning-list">
+                            <li><strong>纠错与验证：</strong>纠正"幻觉"可能远超自行检索时间</li>
+                            <li><strong>补救与善后：</strong>危机处理、向客户解释、修正策略</li>
+                            <li><strong>信誉修复：</strong>重建专业形象漫长而艰难</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="quote-box" style="text-align: center;">
+                    <p class="quote-text"><span class="highlight">节省时间的前提：</span>正确的使用场景 + 严谨的核查机制</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== P17 金钱成本 ========== -->
+        <section class="slide" data-index="16">
+            <div class="content">
+                <span class="chapter-badge">3.2 金钱账</span>
+                <h1 class="slide-title">对律师尤为关键的财务风险</h1>
+
+                <div class="grid-group">
+                    <div class="grid-row">
+                        <div class="mini-card info">
+                            <div class="mini-title">📝 专业工具订阅费</div>
+                            <p class="mini-desc">企业级 API/私有化部署的持续成本</p>
+                        </div>
+                        <div class="mini-card info">
+                            <div class="mini-title">🎓 培训与集成成本</div>
+                            <p class="mini-desc">团队内训 + 案件系统集成的开发费用</p>
+                        </div>
+                        <div class="mini-card info">
+                            <div class="mini-title">🔄 收费模式重塑</div>
+                            <p class="mini-desc">计时转向价值收费的收入模型变化</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card danger" style="margin-top: 24px; padding: 32px;">
+                    <div class="card-title">⚠️ 潜在巨额财务风险</div>
+                    <ul class="feature-list warning-list">
+                        <li><strong>职业责任赔偿：</strong>因未核实采纳 AI 错误意见导致客户损失 → 巨额赔偿</li>
+                        <li><strong>客户流失：</strong>一次服务失误可能失去重要客户及未来潜在案源</li>
+                        <li><strong>合规罚单：</strong>违反《律师法》《网络安全法》《数据安全法》招致监管处罚</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== P18 章节页 4 ========== -->
+        <section class="slide section-slide" data-index="17">
+            <div class="content">
+                <div class="section-number">第四章</div>
+                <div class="section-title">作为律师，怎样安全地使用 AI</div>
+                <p class="section-subtitle">建立可操作的安全使用框架</p>
+            </div>
+        </section>
+
+        <!-- ========== P19 安全框架引言 ========== -->
+        <section class="slide" data-index="18">
+            <div class="content">
+                <span class="chapter-badge">4.1 安全使用框架</span>
+                <h1 class="slide-title">AI 是双刃剑</h1>
+
+                <div class="quote-box" style="text-align: center;">
+                    <p class="quote-text">用好了，是效率倍增的<span class="success">"超级助理"</span>；<br>用错了，可能是泄露机密、制造错误的<span class="danger">"隐形炸弹"</span></p>
+                </div>
+
+                <div class="three-column two-col-full" style="margin-top: 24px;">
+                    <div class="mini-card danger">
+                        <div class="mini-title">🔒 保密性</div>
+                        <p class="mini-desc">信息去了哪里？会被保存或训练吗？</p>
+                    </div>
+                    <div class="mini-card danger">
+                        <div class="mini-title">🎯 准确性</div>
+                        <p class="mini-desc">答案可靠吗？会不会"一本正经胡说八道"？</p>
+                    </div>
+                    <div class="mini-card danger">
+                        <div class="mini-title">⚖️ 合规性</div>
+                        <p class="mini-desc">符合律师执业伦理和规范吗？</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== P20 核心风险 ========== -->
+        <section class="slide" data-index="19">
+            <div class="content">
+                <span class="chapter-badge">4.2 风险识别</span>
+                <h1 class="slide-title">想要安全，首先要知险</h1>
+
+                <div class="three-column">
+                    <div class="card danger">
+                        <div class="card-title">🔴 数据泄露与保密风险</div>
+                        <ul class="feature-list warning-list">
+                            <li>服务政策黑洞：输入内容可能被用于模型训练</li>
+                            <li>"投喂"变"泄露"：涉密合同暴露在第三方服务器</li>
+                            <li>内部讨论的未成形策略无意暴露</li>
+                        </ul>
+                    </div>
+
+                    <div class="card danger">
+                        <div class="card-title">🔵 信息准确性（幻觉）风险</div>
+                        <ul class="feature-list warning-list">
+                            <li><span class="danger">"幻觉"是顽疾</span>：编造不存在法条、虚构案例</li>
+                            <li>过度依赖导致核查缺失</li>
+                            <li>提交法庭构成严重专业失职</li>
+                        </ul>
+                    </div>
+
+                    <div class="card danger">
+                        <div class="card-title">⚪ 职业伦理与合规风险</div>
+                        <ul class="feature-list warning-list">
+                            <li>执业责任边界：是否尽到"合理谨慎"义务？</li>
+                            <li>客户知情权：是否需要告知 AI 辅助？</li>
+                            <li>收费与价值界定：高效工作如何合理计费？</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== P21 安全原则 ========== -->
+        <section class="slide" data-index="20">
+            <div class="content">
+                <span class="chapter-badge">4.3 三大原则</span>
+                <h1 class="slide-title">请作为"军规"来遵守</h1>
+
+                <div class="three-column">
+                    <div class="card danger">
+                        <div class="card-title">🚫 输入原则</div>
+                        <ul class="feature-list warning-list">
+                            <li><strong>禁止：</strong>特定客户身份、核心证据、未公开策略、商业秘密</li>
+                            <li><strong>可脱敏后输入：</strong>抽象化具体问题，避免指名道姓</li>
+                        </ul>
+                    </div>
+
+                    <div class="card info">
+                        <div class="card-title">💡 处理原则</div>
+                        <ul class="feature-list">
+                            <li><span class="highlight">定位为"高级助理"</span>：辅助研究、提供初稿、激发思路</li>
+                            <li><strong>强制交叉验证：</strong>所有引用必须通过权威信源二次复核</li>
+                        </ul>
+                    </div>
+
+                    <div class="card highlight">
+                        <div class="card-title">✅ 输出原则</div>
+                        <ul class="feature-list">
+                            <li><strong>专业判断覆盖：</strong>对交付物每一句话负全责</li>
+                            <li><strong>审慎披露：</strong>考虑向客户说明 AI 辅助使用情况</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== P22 场景指南 ========== -->
+        <section class="slide" data-index="21">
+            <div class="content">
+                <span class="chapter-badge">4.4 场景化指南</span>
+                <h1 class="slide-title">三个最常见场景的安全流程</h1>
+
+                <div class="three-column">
+                    <div class="card">
+                        <div class="card-title">🔍 法律检索与调研</div>
+                        <ul class="feature-list">
+                            <li><span class="success">安全起点：</span>获取背景概述、核心框架、政策动向</li>
+                            <li><span class="danger">必须验证：</span>具体法律依据和重要案例 → 逐一核对原文</li>
+                        </ul>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">📝 文书起草与审阅</div>
+                        <ul class="feature-list">
+                            <li><span class="success">安全起草：</span>提供结构要求、核心条款、中性背景 → 生成初稿</li>
+                            <li><span class="danger">关键审查：</span>关键商业条款必须由律师人工重点审阅</li>
+                        </ul>
+                    </div>
+
+                    <div class="card danger">
+                        <div class="card-title">⚖️ 案件策略分析</div>
+                        <ul class="feature-list warning-list">
+                            <li><span class="success">可用：</span>"头脑风暴"、常见抗辩点、策略优劣分析</li>
+                            <li><span class="danger">安全红线：</span><strong>禁止输入具体案情细节</strong> → 坚持假设性、去标识化提问</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== P23 提示词技巧 ========== -->
+        <section class="slide" data-index="22">
+            <div class="content">
+                <span class="chapter-badge">4.5 提示词技巧</span>
+                <h1 class="slide-title">法律人专用的 AI 沟通术</h1>
+
+                <div class="three-column">
+                    <div class="card">
+                        <div class="card-title">基础原则</div>
+                        <ul class="feature-list">
+                            <li><strong>角色扮演：</strong>"假设您是资深私募股权投资律师..."</li>
+                            <li><strong>背景限定：</strong>"向不了解法律的创业者解释对赌协议..."</li>
+                            <li><strong>指令清晰：</strong>"请按以下步骤分析：1... 2... 3..."</li>
+                        </ul>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">进阶技巧</div>
+                        <ul class="feature-list">
+                            <li><strong>链式思考：</strong>分步骤推理："第一步应审查什么？第二步如何论证？"</li>
+                            <li><strong>少样本学习：</strong>先给出优秀范例让 AI 模仿风格和结构</li>
+                            <li><strong>迭代优化：</strong>基于初步回答追问更深入的问题</li>
+                        </ul>
+                    </div>
+
+                    <div class="card highlight">
+                        <div class="card-title">专用模板示例</div>
+                        <ul class="feature-list">
+                            <li>📄 <strong>检索：</strong>"请梳理中国法下关于 [XX 主题] 的主要法律规定..."</li>
+                            <li>📑 <strong>起草：</strong>"基于 [民法典] 原则，为我起草一份 [货物买卖合同] 的关键条款..."</li>
+                            <li>🔍 <strong>审阅：</strong>"请以出让方律师视角，系统审阅以下《股权转让协议》草案..."</li>
+                            <li>🎯 <strong>策略：</strong>"分别从原告和被告角度，分析在 [案由] 纠纷中的法律路径..."</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== P24 工具选择 ========== -->
+        <section class="slide" data-index="23">
+            <div class="content">
+                <span class="chapter-badge">4.6 工具选择</span>
+                <h1 class="slide-title">工欲善其事，必先利其器</h1>
+
+                <div class="three-column">
+                    <div class="mini-card success">
+                        <div class="mini-title">⭐ 首选</div>
+                        <p class="mini-desc">本地/私有化部署<br>数据完全可控</p>
+                    </div>
+                    <div class="mini-card info">
+                        <div class="mini-title">🏢 次选</div>
+                        <p class="mini-desc">可信商业 API<br>承诺数据隔离、不用于训练</p>
+                    </div>
+                    <div class="mini-card highlight">
+                        <div class="mini-title">🔒 必要保障</div>
+                        <p class="mini-desc">审计日志、权限管理<br>便于内部管控追溯</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== P25 本章小结 ========== -->
+        <section class="slide" data-index="24">
+            <div class="content">
+                <span class="chapter-badge">第四章小结</span>
+                <div class="summary-box">
+                    <p class="summary-title">新核心竞争力</p>
+                    <p class="summary-text">安全地使用 AI，不是可有可无的选项，正在成为律师的<span class="highlight">"新核心竞争力"</span><br><br>拥抱技术，但永不放弃专业判断的核心地位<br>AI 是来解放我们的，而不是来替代我们的</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== P26 结语页 1 ========== -->
+        <section class="slide" data-index="25">
+            <div class="content">
+                <span class="chapter-badge">结语</span>
+                <h1 class="slide-title">AI 时代已经到来</h1>
+
+                <div class="card highlight" style="margin-top: 24px; padding: 40px;">
+                    <p class="card-text" style="font-size: 1.2rem; line-height: 1.8; text-align: center;">
+                        "每一次技术革命，表面上看是工具的更新，<br>实际上都是生产方式、组织方式和思维方式的重组。"
+                    </p>
+                </div>
+
+                <div class="three-column two-col-full" style="margin-top: 24px;">
+                    <div class="mini-card info">
+                        <div class="mini-title">效率提升</div>
+                        <p class="mini-desc">工具层面的升级</p>
+                    </div>
+                    <div class="mini-card info">
+                        <div class="mini-title">能力延伸</div>
+                        <p class="mini-desc">人类能力的扩展</p>
+                    </div>
+                    <div class="mini-card highlight">
+                        <div class="mini-title">认知考验</div>
+                        <p class="mini-desc">对我们心态和行动的重新测试</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== P27 结语页 2 ========== -->
+        <section class="slide" data-index="26">
+            <div class="content">
+                <h1 class="slide-title">真正被淘汰的是什么人？</h1>
+
+                <div class="card danger" style="margin-top: 24px; padding: 40px; text-align: center;">
+                    <p class="card-text" style="font-size: 1.3rem; line-height: 1.6;">
+                        "取代人类的，永远不是 AI 本身，<br>而是人类自己的<span class="danger">傲慢与偏见</span>"
+                    </p>
+                </div>
+
+                <p style="text-align: center; color: var(--text-muted); margin-top: 24px;">
+                    有人借助技术飞得更高，有人因为拒绝变化而被远远甩在后面<br>
+                    时代的车轮不会为任何人停下
+                </p>
+            </div>
+        </section>
+
+        <!-- ========== P28 结语页 3 ========== -->
+        <section class="slide" data-index="27">
+            <div class="content">
+                <h1 class="slide-title">享受时代红利的三点特质</h1>
+
+                <div class="three-column">
+                    <div class="card highlight">
+                        <div class="card-title">1. 开放包容的心态</div>
+                        <p class="card-text">
+                            愿意承认自己不知道，接受新事物，不把偏见当成判断。<br>
+                            只有心态打开了，人才有可能看到更大的世界。
+                        </p>
+                    </div>
+
+                    <div class="card info">
+                        <div class="card-title">2. 学习能力</div>
+                        <p class="card-text">
+                            "一次学习，终身受用"的模式正在失效。<br>
+                            <strong>持续学习、快速上手、不断更新</strong>才是一个人最核心的长期竞争力。
+                        </p>
+                    </div>
+
+                    <div class="card success">
+                        <div class="card-title">3. 强大的执行力</div>
+                        <p class="card-text">
+                            知道和做到之间，永远隔着一个"行动"。<br>
+                            <strong>把想法快速变成行动</strong>，才能真正把认知变成结果。
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== P29 结束页 ========== -->
+        <section class="slide" data-index="28">
+            <div class="content" style="display: flex; flex-direction: column; align-items: center; justify-content: center;">
+                <h1 class="slide-title">谢谢大家！</h1>
+                <p class="slide-subtitle" style="text-align: center; max-width: 800px;">只要我们保持开放包容的心态，持续提升学习能力，并且具备强大的执行力，<br>就一定能够在新时代中找到自己的位置。</p>
+
+                <p style="color: var(--text-muted); margin-top: 60px; font-size: 0.95rem; text-align: center;">
+                    北京志霖律师事务所 · 王立东 · 2026 年 4 月
+                </p>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- 控制栏 -->
+    <div class="controls">
+        <button class="control-btn" id="prevBtn" title="上一页" disabled>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="15 18 9 12 15 6"/>
+            </svg>
+        </button>
+
+        <div class="progress-wrapper">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="page-numbers">
+                <span class="current" id="pageCurrent">1</span>/<span id="pageTotal">1</span>
+            </div>
+        </div>
+
+        <button class="control-btn" id="nextBtn" title="下一页">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="9 18 15 12 9 6"/>
+            </svg>
+        </button>
+    </div>
+
+    <!-- 独立页码显示（放在右侧，不遮挡内容） -->
+    <div class="page-indicator-side" id="pageIndicatorSide">
+        <span class="current" id="sidePageCurrent">1</span>/<span id="sidePageTotal">1</span>
+    </div>
+
+    <!-- 底部操作提示 -->
+    <div class="bottom-hint" id="bottomHint">
+        <span class="key-badge">↓ ↑</span> 翻页
+        <span class="key-badge">→ ←</span>
+        <span class="key-badge">空格</span>
+    </div>
+
+    <script>
+        /** ====================
+         * 幻灯片控制逻辑
+         * ==================== */
+
+        const slides = document.querySelectorAll('.slide');
+        const presentation = document.getElementById('presentation');
+        let currentIndex = 0;
+
+        function init() {
+            document.getElementById('pageTotal').textContent = slides.length;
+            updateControls();
+            showHint();
+        }
+
+        function updateControls() {
+            // 更新进度条
+            const progress = ((currentIndex + 1) / slides.length) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+
+            // 更新页码（中间控制栏）
+            document.getElementById('pageCurrent').textContent = currentIndex + 1;
+            document.getElementById('pageTotal').textContent = slides.length;
+
+            // 更新页码（右侧独立显示）
+            document.getElementById('sidePageCurrent').textContent = currentIndex + 1;
+            document.getElementById('sidePageTotal').textContent = slides.length;
+
+            // 按钮状态
+            document.getElementById('prevBtn').disabled = currentIndex === 0;
+            document.getElementById('nextBtn').disabled = currentIndex === slides.length - 1;
+
+            // 切换样式
+            slides.forEach((slide, index) => {
+                slide.classList.remove('active', 'previous');
+                if (index === currentIndex) {
+                    slide.classList.add('active');
+                } else if (index < currentIndex) {
+                    slide.classList.add('previous');
+                }
+            });
+        }
+
+        function goToSlide(index) {
+            if (index < 0 || index >= slides.length) return;
+            currentIndex = index;
+            updateControls();
+        }
+
+        function prevSlide() {
+            if (currentIndex > 0) goToSlide(currentIndex - 1);
+        }
+
+        function nextSlide() {
+            if (currentIndex < slides.length - 1) goToSlide(currentIndex + 1);
+        }
+
+        // 键盘事件
+        document.addEventListener('keydown', (e) => {
+            switch(e.key) {
+                case 'ArrowDown':
+                case 'ArrowRight':
+                case ' ':
+                case 'PageDown':
+                    e.preventDefault();
+                    nextSlide();
+                    break;
+                case 'ArrowUp':
+                case 'ArrowLeft':
+                case 'PageUp':
+                    e.preventDefault();
+                    prevSlide();
+                    break;
+            }
+        });
+
+        // 滚轮事件
+        presentation.addEventListener('wheel', (e) => {
+            if (e.deltaY > 0) nextSlide();
+            else prevSlide();
+        }, { passive: true });
+
+        // 按钮点击
+        document.getElementById('nextBtn').addEventListener('click', nextSlide);
+        document.getElementById('prevBtn').addEventListener('click', prevSlide);
+
+        // 触摸滑动（移动端）
+        let touchStartY = 0;
+        presentation.addEventListener('touchstart', (e) => {
+            touchStartY = e.touches[0].clientY;
+        }, { passive: true });
+
+        presentation.addEventListener('touchend', (e) => {
+            const diff = touchStartY - e.changedTouches[0].clientY;
+            if (Math.abs(diff) > 50) {
+                diff > 0 ? nextSlide() : prevSlide();
+            }
+        }, { passive: true });
+
+        // 显示操作提示
+        function showHint() {
+            const hint = document.getElementById('bottomHint');
+            setTimeout(() => hint.classList.add('visible'), 500);
+            setTimeout(() => hint.classList.remove('visible'), 5000);
+        }
+
+        // DOM 加载完成后初始化
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
